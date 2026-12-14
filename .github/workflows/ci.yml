@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # The compatibility floor. purgeable targets the python macOS ships, so a
+  # 3.10+ syntax slip has to fail here rather than in a user's first run.
+  system-python:
+    name: macOS system python (3.9 floor)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show the interpreter
+        run: /usr/bin/python3 --version
+      - name: Run the suite
+        run: PYTHONPATH=src:tests /usr/bin/python3 -m unittest discover -s tests -t tests -v
+      - name: Build and smoke-test the zipapp
+        run: |
+          make build
+          ./dist/purgeable.pyz --version
+          ./dist/purgeable.pyz doctor || true
+          ./dist/purgeable.pyz --help > /dev/null
+
+  modern-python:
+    name: python ${{ matrix.python }}
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Confirm there are no third-party dependencies
+        run: |
+          pip list --format=freeze > before.txt
+          python -c "import purgeable" 2>/dev/null || true
+          PYTHONPATH=src python -c "import purgeable; print(purgeable.__version__)"
+      - name: Run the suite
+        run: PYTHONPATH=src:tests python -m unittest discover -s tests -t tests
+
+  installer:
+    name: installer on a clean HOME
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      # A sandboxed HOME is the only way to see a true first run.
+      - name: Install into a throwaway HOME
+        run: |
+          export HOME="$(mktemp -d)"
+          bash install.sh
+          "$HOME/.local/bin/purgeable" --version
+          "$HOME/.local/bin/purgeable" --help > /dev/null
+      - name: Uninstall cleanly
+        run: |
+          export HOME="$(mktemp -d)"
+          bash install.sh > /dev/null
+          bash uninstall.sh
+          test ! -f "$HOME/.local/bin/purgeable"

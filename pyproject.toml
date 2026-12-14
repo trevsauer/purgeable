@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "purgeable"
+version = "0.1.0"
+description = "Reclaim disk space on macOS, but only with proof. Nothing is deleted without a named check that authorized it."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Trevor Sauerbrey" }]
+keywords = ["disk", "cleanup", "macos", "apfs", "duplicates", "storage"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: MacOS :: MacOS X",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Topic :: System :: Filesystems",
+  "Topic :: Utilities",
+]
+
+# Deliberately empty, and it is a feature rather than an omission. The tool
+# runs on the python that ships with macOS, so it works on a machine too full
+# to install anything -- which is exactly when it is needed.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/trevsauer/purgeable"
+Source = "https://github.com/trevsauer/purgeable"
+Issues = "https://github.com/trevsauer/purgeable/issues"
+
+[project.scripts]
+purgeable = "purgeable.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

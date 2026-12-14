@@ -77,9 +77,16 @@ CACHES = (
 
 def find(context: Context) -> List[Finding]:
     findings = []  # type: List[Finding]
+    roots = context.expanded_roots()
     for spec in CACHES:
         root = os.path.abspath(os.path.expanduser(spec.path))
         if not os.path.isdir(root):
+            continue
+        # This finder carries its own list of known locations, but it must
+        # still honour --roots. Reporting every system cache when the user
+        # asked about one project directory is a surprise, and in a test it
+        # silently reaches the real machine.
+        if not _under_any(root, roots):
             continue
         if spec.per_child:
             for child in _children(root):
@@ -91,6 +98,15 @@ def find(context: Context) -> List[Finding]:
             if finding is not None:
                 findings.append(finding)
     return findings
+
+
+def _under_any(path: str, roots: List[str]) -> bool:
+    if not roots:
+        return True
+    for root in roots:
+        if path == root or path.startswith(root.rstrip(os.sep) + os.sep):
+            return True
+    return False
 
 
 def _children(root: str) -> List[str]:

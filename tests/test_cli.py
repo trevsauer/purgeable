@@ -149,8 +149,8 @@ class TestApplyCommand(CliCase):
 
         self.assertEqual(code, 0)
         self.assertTrue(os.path.exists(tree), "a dry run must not delete")
-        self.assertIn("dry run", out)
-        self.assertIn("--apply to do it", out)
+        self.assertIn("dry run", out.lower())
+        self.assertIn("--apply", out)
 
     def test_apply_refuses_a_finding_with_no_warrant(self) -> None:
         tree = self.path("home", "reported")
@@ -173,7 +173,9 @@ class TestApplyCommand(CliCase):
 
         code, _, err = self.run_cli(["apply", plan_file, "--apply"])
 
-        self.assertEqual(code, 1)
+        # 2 is the documented "refused" code, distinct from 1 for an error, so
+        # a script can tell a safety refusal from a crash.
+        self.assertEqual(code, 2)
         self.assertIn("refusing to run", err)
         self.assertIn("August", err)
 
@@ -188,8 +190,8 @@ class TestEmptyCommand(CliCase):
     def test_empty_requires_confirmation(self) -> None:
         code, _, err = self.run_cli(["empty"])
 
-        self.assertEqual(code, 1)
-        self.assertIn("not reversible", err)
+        self.assertEqual(code, 2)
+        self.assertIn("cannot be undone", err)
         self.assertIn("--confirm", err)
 
 

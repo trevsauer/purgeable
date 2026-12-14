@@ -34,20 +34,49 @@ def capacity_line(survey: Survey) -> str:
     return line
 
 
+def bar(value: int, largest: int, width: int = 16) -> str:
+    """A proportional bar, drawn in ASCII so it survives any terminal.
+
+    Scaled against the largest row rather than the volume, because the
+    question a ranking answers is "which of these is big", not "how full is
+    the disk". capacity_line() answers the second one.
+    """
+    if largest <= 0 or value <= 0:
+        return " " * width
+    filled = int(round(width * float(value) / float(largest)))
+    filled = max(1, min(width, filled))
+    return ("#" * filled) + ("." * (width - filled))
+
+
 def survey_table(survey: Survey, limit: int = 25) -> str:
     rows = survey.ranked(limit)
     if not rows:
         return "nothing measured"
 
     width = max(len(r.path) for r in rows)
-    width = min(width, 70)
+    width = min(width, 58)
+    largest = rows[0].real
     out = [capacity_line(survey), ""]
-    out.append("%-*s  %10s  %s" % (width, "PATH", "SIZE", "NOTE"))
-    out.append("-" * (width + 24))
+    out.append("%-*s  %10s  %-16s  %s" % (width, "PATH", "SIZE", "SHARE", "NOTE"))
+    out.append("-" * (width + 32))
     for row in rows:
         out.append(
-            "%-*s  %10s  %s" % (width, _clip(row.path, width), human(row.real), _note(row))
+            "%-*s  %10s  %-16s  %s"
+            % (
+                width,
+                _clip(row.path, width),
+                human(row.real),
+                bar(row.real, largest),
+                _note(row),
+            )
         )
+    total = sum(r.real for r in survey.entries)
+    shown = sum(r.real for r in rows)
+    out.append("")
+    out.append(
+        "showing the largest %d of %d locations: %s of %s measured"
+        % (len(rows), len(survey.entries), human(shown), human(total))
+    )
     return "\n".join(out)
 
 
