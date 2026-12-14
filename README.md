@@ -53,21 +53,23 @@ machine this came from, version families were roughly **40 of the 45 GB**.
 
 ## Install
 
-Pick any one. All four give you the same `purgeable` command.
+Pick either one. Both give you the same `purgeable` command.
 
 ```sh
 # Homebrew
 brew install trevsauer/tap/purgeable
 
-# pipx
-pipx install purgeable
-
 # no package manager at all
 curl -fsSL https://raw.githubusercontent.com/trevsauer/purgeable/main/install.sh | bash
 ```
 
-Or download the release zip and tell Claude Code: *"Install the tool in
-`~/Downloads/purgeable`"*. The bundled `CLAUDE.md` tells it how.
+Or download the tarball from the
+[latest release](https://github.com/trevsauer/purgeable/releases/latest),
+unpack it, and run `bash purgeable-0.1.0/install.sh`. You can also hand the
+unpacked folder to Claude Code: *"Install the tool in `~/Downloads/purgeable`"*.
+The bundled `CLAUDE.md` tells it how.
+
+There is no `pipx install purgeable` yet — see Honest limits.
 
 Requires macOS and the python that already ships with it (3.9+). **No
 third-party dependencies**, in the tool or in its test suite. That is a design
@@ -131,6 +133,9 @@ own `~/.config/purgeable/never` list.
 
 ## Honest limits
 
+- **Not on PyPI yet.** `pipx install purgeable` does not work as of 0.1.0.
+  Use Homebrew or the installer above. This line stays here until the upload
+  is done and a `pipx install` has actually been run against it.
 - **macOS only.** Several guards are APFS-specific.
 - **`dupes` is not a whole-volume deduplicator.** Candidates come from related
   names or identical measured sizes, then get proved. A subset whose name
